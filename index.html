@@ -170,7 +170,7 @@ body{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 <body>
 <main>
 <section id="home">
-<h1>Écouter le Coran</h1>
+<h1>Tilawa</h1>
 <h2>Récitateurs</h2>
 <div class="tabs"><button class="t" id="rall" aria-pressed="true">Tous</button><button class="t" id="rfav" aria-pressed="false">Récitateurs favoris</button></div>
 <div id="recs"></div>
@@ -600,7 +600,7 @@ const fin=()=>ok(c.toDataURL("image/png"));
 const lettres=()=>{const g=x.createLinearGradient(0,0,512,512);g.addColorStop(0,themes[r]||"#14705a");g.addColorStop(1,"#101014");x.fillStyle=g;x.fillRect(0,0,512,512);x.fillStyle="#fff";x.font="bold 190px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(initiales(r),256,266);fin()};
 return lettres();
 const im=new Image();im.onload=()=>{const m=Math.min(im.width,im.height);x.fillStyle="#101014";x.fillRect(0,0,512,512);x.save();x.beginPath();x.arc(256,256,168,0,7);x.clip();const g=x.createLinearGradient(0,88,0,424);g.addColorStop(0,"#ffffff");g.addColorStop(.15,themes[r]||"#14705a");g.addColorStop(1,"#101014");x.fillStyle=g;x.fillRect(88,88,336,336);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,88,88,336,336);x.restore();fin()};im.onerror=lettres;im.src=photos[r]}))}
-const maj=()=>{if(!cur)return;const n=cur,r=rec,infos={title:`${n}. ${names[n-1]}`,artist:recs[r][0],album:"Écouter le Coran"};
+const maj=()=>{if(!cur)return;const n=cur,r=rec,infos={title:`${n}. ${names[n-1]}`,artist:recs[r][0],album:"Tilawa"};
 M.metadata=new MediaMetadata(infos);
 vignette(r).then(src=>{if(cur===n&&rec===r)M.metadata=new MediaMetadata({...infos,artwork:[{src,sizes:"512x512",type:"image/png"}]})})};
 A.addEventListener("play",maj);A.addEventListener("loadedmetadata",maj);
