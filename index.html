@@ -1695,8 +1695,7 @@ step=d=>{if(cle!==rec+':'+cur){passes=[];return base(d)}
 carte.firstChild.onclick=()=>{passes=[];rand=false;save('rand',false);showRand();suivant();full(true)};})();
 </script>
 <div id="inst" hidden style="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483647;max-width:420px;margin:auto;background:#1c1c1e;color:#fff;border:1px solid #ffffff1f;border-radius:20px;box-shadow:0 8px 30px #000a;padding:14px">
-<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><img src="icon-192.png" alt="" width="34" height="34" style="border-radius:9px"><span style="font:600 15px system-ui,sans-serif">Installer Tilawa</span></div>
-<div id="instCharge" hidden style="height:6px;border-radius:99px;background:#2c2c2e;overflow:hidden;margin:0 0 12px"><div style="width:40%;height:100%;border-radius:99px;background:#fff;animation:instBarre 1.1s ease-in-out infinite"></div></div>
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span style="position:relative;display:grid;place-items:center;flex:none;width:64px;height:64px"><img src="icon-192.png" alt="" width="36" height="36" style="border-radius:9px"><span id="instCharge" hidden></span></span><span style="font:600 15px system-ui,sans-serif">Installer Tilawa</span></div>
 <p id="instAide" hidden style="margin:0 0 12px;font-size:14px;color:#a1a1a8"></p>
 <div style="display:flex;gap:10px">
 <button id="instNon" type="button" style="flex:1;border:0;border-radius:999px;background:#2c2c2e;color:#fff;font:600 16px system-ui,sans-serif;padding:14px">Annuler</button>
@@ -1711,8 +1710,8 @@ let demande=null;
 const aide=t=>{el('instAide').textContent=t;el('instAide').hidden=false};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();demande=e});
 let fin=0;
-const charge=()=>{box.hidden=false;box.style.display='';el('instOk').hidden=true;el('instNon').textContent='Fermer';el('instCharge').hidden=false;aide("Installation en cours… Patiente un peu.")};
-const pret=()=>{clearTimeout(fin);fin=setTimeout(()=>{el('instCharge').hidden=true;aide("C'est installé ! Cherche « Tilawa » dans le menu de ton téléphone.")},15000)};
+const charge=()=>{box.hidden=false;box.style.display='';el('instOk').hidden=true;el('instNon').textContent='Fermer';el('instCharge').hidden=false;aide("Téléchargement en cours… Patiente un peu.")};
+const pret=()=>{clearTimeout(fin);fin=setTimeout(()=>{el('instCharge').hidden=true;el('instNon').textContent='Fermer';aide("C'est installé ! Cherche « Tilawa » dans le menu de ton téléphone.")},15000)};
 addEventListener('appinstalled',()=>{charge();pret()});
 el('instOk').onclick=async()=>{
  if(demande){demande.prompt();const c=await demande.userChoice;demande=null;if(c.outcome==='accepted'){charge();pret()}return}
@@ -1722,6 +1721,41 @@ el('instNon').onclick=()=>{box.hidden=true;box.style.display='none'};
 box.hidden=false;
 })();
 </script>
-<style>#inst[hidden],#instCharge[hidden],#instOk[hidden]{display:none!important}@keyframes instBarre{from{transform:translateX(-100%)}to{transform:translateX(250%)}}</style>
+<style>#inst[hidden],#instCharge[hidden],#instOk[hidden]{display:none!important}#instCharge{position:absolute;inset:0;box-sizing:border-box;border-radius:50%;border:4px solid #ffffff26;border-top-color:#fff;animation:instRond .9s linear infinite}@keyframes instRond{to{transform:rotate(360deg)}}</style>
+<div id="bv" hidden role="dialog" aria-modal="true" aria-label="Présentation de Tilawa">
+<header><button id="bvR" type="button" aria-label="Retour">←</button><div><i id="bvB"></i></div></header>
+<main>
+<section><h2>Bienvenue sur Tilawa</h2><p>Écoute le Coran avec le récitateur de ton choix.</p><ul><li>114 sourates</li><li>Plusieurs récitateurs</li><li>Recherche d’un récitateur</li></ul></section>
+<section hidden><h2>Fais-la à ton goût</h2><p>Retrouve vite ce que tu aimes.</p><ul><li>♡ Tes sourates favorites</li><li>♡ Tes récitateurs favoris</li><li>Tes propres playlists</li></ul></section>
+<section hidden><h2>Laisse-toi porter</h2><p>Lance une sourate, l’appli s’occupe de la suite.</p><ul><li>Enchaînement des sourates</li><li>Ton temps d’écoute sur l’accueil</li></ul></section>
+</main>
+<button id="bvS" type="button">Continuer</button>
+</div>
+<style>
+#bv{position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;box-sizing:border-box;padding:calc(20px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(#162859,#000 45%);color:#fff;font:17px/1.4 system-ui,sans-serif;text-align:center}
+#bv[hidden],#bv [hidden]{display:none!important}
+#bv header{display:flex;align-items:center;gap:16px;padding-right:60px}
+#bv header button{width:44px;height:44px;border-radius:50%;border:1px solid #ffffff40;background:#ffffff14;color:#fff;font-size:22px}
+#bv header div{flex:1;height:8px;border-radius:9px;background:#ffffff26;overflow:hidden}
+#bvB{display:block;height:100%;background:#fff;border-radius:9px;transition:width .3s}
+#bv main{flex:1;overflow:auto;width:100%;max-width:440px;margin:auto}
+#bv h2{font-size:32px;margin:36px 0 10px}#bv p{color:#c7c7cf;margin:0 0 28px}
+#bv ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+#bv li{background:#1c1c1e;border-radius:18px;padding:20px;font-weight:600}
+#bvS{border:0;border-radius:999px;background:#fff;color:#000;font:700 17px system-ui,sans-serif;padding:18px;width:100%;max-width:440px;margin:12px auto 0}
+</style>
+<script>
+(()=>{
+const el=i=>document.getElementById(i),box=el('bv'),p=box.querySelectorAll('section');
+const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let vu=false;try{vu=localStorage.getItem('tilawaBienvenue')}catch(e){}
+if(location.hash!=='#bienvenue'&&(!app||vu))return;
+let n=0;
+const montre=()=>{p.forEach((s,i)=>s.hidden=i!==n);el('bvB').style.width=(n+1)/p.length*100+'%';el('bvR').style.visibility=n?'visible':'hidden';el('bvS').textContent=n===p.length-1?'Commencer':'Continuer'};
+el('bvR').onclick=()=>{n--;montre()};
+el('bvS').onclick=()=>{if(n<p.length-1){n++;montre();return}box.hidden=true;try{localStorage.setItem('tilawaBienvenue','1')}catch(e){}};
+montre();box.hidden=false;
+})();
+</script>
 </body>
 </html>
