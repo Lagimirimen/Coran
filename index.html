@@ -558,7 +558,7 @@ const lance=n=>{queue=null;play(n);mark();$("psur").classList.add("on")};
 lire.onclick=()=>{rec=pi;lance(tracks(pi)[0])};
 mel.onclick=()=>{rec=pi;rand=true;save("rand",rand);showRand();lance(pick())};
 coeur.onclick=()=>{rf=rf.includes(pi)?rf.filter(x=>x!==pi):[...rf,pi];save("rfav",rf);rdraw();maj()};
-const base=profile;profile=i=>{base(i);maj();const a=$("pav");a.style.background=`radial-gradient(circle at 50% -10%,#ffffff70,#ffffff00 65%),linear-gradient(170deg,${themes[i]},color-mix(in srgb,${themes[i]} 35%,#000))`;a.style.textShadow="0 2px 10px #000a";a.textContent=initiales(i);if(!photos[i]&&!portraits[i])a.style.background=cadre(i);if(portraits[i])avatar(a,i)};
+const base=profile;profile=i=>{base(i);maj();const a=$("pav");a.style.background=`radial-gradient(circle at 50% -10%,#ffffff70,#ffffff00 65%),linear-gradient(170deg,${themes[i]},color-mix(in srgb,${themes[i]} 35%,#000))`;a.style.textShadow="0 2px 10px #000a";a.textContent=initiales(i)};
 })();
 </script>
 <script>
@@ -1768,5 +1768,12 @@ el('bvS').onclick=()=>{
 montre();box.hidden=false;
 })();
 </script>
+<style>
+button,a,[role=button]{-webkit-tap-highlight-color:transparent}
+button:active,a:active,[role=button]:active{outline:3px solid #ffffff59;outline-offset:-3px}
+button:has(>.av):active{outline:none}
+button:active>.av{outline:4px solid #ffffff59;outline-offset:3px}
+.av:active,button:active>.av{border-radius:50%}
+</style>
 </body>
 </html>
