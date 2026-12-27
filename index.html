@@ -1723,37 +1723,48 @@ box.hidden=false;
 </script>
 <style>#inst[hidden],#instCharge[hidden],#instOk[hidden]{display:none!important}#instCharge{position:absolute;inset:0;box-sizing:border-box;border-radius:50%;border:4px solid #ffffff26;border-top-color:#fff;animation:instRond .9s linear infinite}@keyframes instRond{to{transform:rotate(360deg)}}</style>
 <div id="bv" hidden role="dialog" aria-modal="true" aria-label="Présentation de Tilawa">
-<header><button id="bvR" type="button" aria-label="Retour">←</button><div><i id="bvB"></i></div></header>
+<header><button id="bvR" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div><i></i><i></i><i></i></div></header>
 <main>
-<section><h2>Bienvenue sur Tilawa</h2><p>Écoute le Coran avec le récitateur de ton choix.</p><ul><li>114 sourates</li><li>Plusieurs récitateurs</li><li>Recherche d’un récitateur</li></ul></section>
-<section hidden><h2>Fais-la à ton goût</h2><p>Retrouve vite ce que tu aimes.</p><ul><li>♡ Tes sourates favorites</li><li>♡ Tes récitateurs favoris</li><li>Tes propres playlists</li></ul></section>
-<section hidden><h2>Laisse-toi porter</h2><p>Lance une sourate, l’appli s’occupe de la suite.</p><ul><li>Enchaînement des sourates</li><li>Ton temps d’écoute sur l’accueil</li></ul></section>
+<section><img src="icon-192.png" alt="" width="112" height="112"><h2>Bienvenue sur Tilawa</h2><p>Écoute le Coran avec le récitateur de ton choix. Deux petites questions et c’est prêt.</p></section>
+<section hidden><h2>Qui aimes-tu écouter ?</h2><p>Touche un ou plusieurs récitateurs.</p><div class="bvG" id="bvQ"></div></section>
+<section hidden><h2>Tes sourates préférées</h2><p>Elles iront dans tes favoris.</p><div class="bvG" id="bvT"></div></section>
 </main>
 <button id="bvS" type="button">Continuer</button>
 </div>
 <style>
-#bv{position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;box-sizing:border-box;padding:calc(20px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(#162859,#000 45%);color:#fff;font:17px/1.4 system-ui,sans-serif;text-align:center}
+#bv{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;box-sizing:border-box;padding:calc(16px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(#162859,#000 55%);color:#fff;font:16px/1.45 system-ui,sans-serif;text-align:center}
 #bv[hidden],#bv [hidden]{display:none!important}
-#bv header{display:flex;align-items:center;gap:16px;padding-right:60px}
-#bv header button{width:44px;height:44px;border-radius:50%;border:1px solid #ffffff40;background:#ffffff14;color:#fff;font-size:22px}
-#bv header div{flex:1;height:8px;border-radius:9px;background:#ffffff26;overflow:hidden}
-#bvB{display:block;height:100%;background:#fff;border-radius:9px;transition:width .3s}
-#bv main{flex:1;overflow:auto;width:100%;max-width:440px;margin:auto}
-#bv h2{font-size:32px;margin:36px 0 10px}#bv p{color:#c7c7cf;margin:0 0 28px}
-#bv ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}
-#bv li{background:#1c1c1e;border-radius:18px;padding:20px;font-weight:600}
-#bvS{border:0;border-radius:999px;background:#fff;color:#000;font:700 17px system-ui,sans-serif;padding:18px;width:100%;max-width:440px;margin:12px auto 0}
+#bv header{display:flex;align-items:center;gap:14px;width:100%;max-width:440px;margin:auto;padding-right:58px;box-sizing:border-box}
+#bvR{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:#1c1c1e;color:#fff}
+#bv header div{flex:1;display:flex;gap:6px}
+#bv header i{flex:1;height:5px;border-radius:9px;background:#2c2c2e}#bv header i.on{background:#fff}
+#bv main{flex:1;overflow:auto;width:100%;max-width:440px;margin:0 auto}
+#bv img{margin:14vh 0 0;border:1px solid #ffffff26;border-radius:28px}
+#bv h2{font-size:28px;line-height:1.2;margin:28px 0 8px}#bv p{color:#a1a1a8;margin:0 0 24px}
+.bvG{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bvG button{position:relative;min-height:84px;padding:14px;border:2px solid transparent;border-radius:18px;background:#1c1c1e;color:#fff;font:600 16px/1.3 system-ui,sans-serif}
+.bvG button[aria-pressed=true]{border-color:#fff;background:#2c2c2e}
+.bvG button[aria-pressed=true]::after{content:"✓";position:absolute;top:6px;right:10px}
+#bvS{border:0;border-radius:999px;background:#fff;color:#000;font:700 17px system-ui,sans-serif;padding:17px;width:100%;max-width:440px;margin:12px auto 0}
 </style>
 <script>
 (()=>{
-const el=i=>document.getElementById(i),box=el('bv'),p=box.querySelectorAll('section');
+const el=i=>document.getElementById(i),box=el('bv'),p=box.querySelectorAll('section'),t=box.querySelectorAll('header i');
 const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 let vu=false;try{vu=localStorage.getItem('tilawaBienvenue')}catch(e){}
 if(location.hash!=='#bienvenue'&&(!app||vu))return;
+const choix={rfav:new Set,fav:new Set};
+const carte=(zone,cle,i,nom)=>{const b=document.createElement('button');b.type='button';b.textContent=nom;b.setAttribute('aria-pressed','false');b.onclick=()=>{const s=choix[cle];s.has(i)?s.delete(i):s.add(i);b.setAttribute('aria-pressed',s.has(i))};el(zone).append(b)};
+recs.slice(0,6).forEach((r,i)=>carte('bvQ','rfav',i,r[0]));
+[0,17,35,54,66,111].forEach(i=>carte('bvT','fav',i,names[i]));
 let n=0;
-const montre=()=>{p.forEach((s,i)=>s.hidden=i!==n);el('bvB').style.width=(n+1)/p.length*100+'%';el('bvR').style.visibility=n?'visible':'hidden';el('bvS').textContent=n===p.length-1?'Commencer':'Continuer'};
+const montre=()=>{p.forEach((s,i)=>s.hidden=i!==n);t.forEach((s,i)=>s.className=i<=n?'on':'');el('bvR').style.visibility=n?'visible':'hidden';el('bvS').textContent=n===p.length-1?'Commencer':'Continuer'};
 el('bvR').onclick=()=>{n--;montre()};
-el('bvS').onclick=()=>{if(n<p.length-1){n++;montre();return}box.hidden=true;try{localStorage.setItem('tilawaBienvenue','1')}catch(e){}};
+el('bvS').onclick=()=>{
+ if(n<p.length-1){n++;montre();return}
+ try{for(const k in choix){const avant=JSON.parse(localStorage.getItem(k))||[];localStorage.setItem(k,JSON.stringify([...new Set([...avant,...choix[k]])]))}localStorage.setItem('tilawaBienvenue','1')}catch(e){}
+ box.hidden=true;history.replaceState(null,'',location.pathname);location.reload();
+};
 montre();box.hidden=false;
 })();
 </script>
