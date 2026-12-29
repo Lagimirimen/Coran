@@ -503,7 +503,7 @@ function draw(){
     const del=el("button","pdel","Supprimer cette playlist");del.onclick=()=>sure(del,()=>{lists.splice(k,1);keep()});d.append(del);return d}));
 }
 function keep(){save("lists",lists);draw()}
-function sure(b,fn){if(b.dataset.ok){delete b.dataset.ok;fn();return}const t=b.textContent;b.dataset.ok=1;b.textContent="Toucher encore pour confirmer";setTimeout(()=>{delete b.dataset.ok;b.textContent=t},3000)}
+function sure(b,fn){const fin=()=>{clearTimeout(b.minuteur);delete b.dataset.ok;b.textContent=b.dataset.texte};if(b.dataset.ok){fin();fn();return}b.dataset.texte=b.textContent;b.dataset.ok=1;b.textContent="Toucher encore pour confirmer";b.minuteur=setTimeout(fin,3000)}
 $("pnew").onclick=()=>{const name=$("pname").value.trim()||`Ma playlist ${lists.length+1}`;const l={name,s:[],r:rec};lists.push(l);$("pname").value="";keep();pickOpen(l)};
 $("list").addEventListener("click",()=>queue=null,true);
 let rand=load("rand",false);
@@ -522,15 +522,6 @@ draw();
 // Sourates très écoutées en général (numéros modifiables)
 const aimees=[18,36,55,67,56,19,12];
 const sort=t=>t[Math.floor(Math.random()*t.length)];
-function hasard(choix){
-  let l=[];recs.forEach((r,i)=>choix.forEach(n=>{if(has(n,i)&&!(i===rec&&n===cur))l.push([i,n])}));
-  if(!l.length)return;
-  const i=sort([...new Set(l.map(x=>x[0]))]),n=sort(l.filter(x=>x[0]===i))[1];
-  rec=i;queue=null;play(n);full(true)}
-// Carte « Au hasard » au début de la liste des sourates
-const carte=el("div","s extra large");
-carte.innerHTML='<button class="o mix"><span><b>Au hasard</b><small>Un récitateur et une sourate surprise</small></span><i><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18h3c5 0 7-12 12-12h4M2 6h3c5 0 7 12 12 12h4M18 3l3 3-3 3M18 15l3 3-3 3"/></svg></i></button>';
-carte.firstChild.onclick=()=>hasard(aimees);$("list").prepend(carte);
 // Rangées glissées entre les sourates
 function rangee(titre,avant){const d=el("div","shelf extra"),l=el("div","");d.append(el("h2","",titre),l);$("list").insertBefore(d,cards[avant]);return d}
 function remplir(d,paires){d.toggleAttribute("data-vide",!paires.length);d.lastChild.replaceChildren(...paires.map(([n,i])=>{
@@ -608,7 +599,7 @@ document.querySelector("footer").append(file);file.onclick=()=>{full(false);prof
 prows.forEach((row,k)=>{const w=el("div","pw"),d=el("button","dots","⋮");row.before(w);w.append(row,d);d.setAttribute("aria-label","Options pour "+names[k]);
 d.onclick=e=>{e.stopPropagation();const ouvert=w.querySelector(".menu");ferme();if(ouvert)return;
 const m=el("button","menu");const maj=()=>{const f=fav.includes(k);setHeart(m,f);m.append(f?"Retirer":"Favori")};maj();
-m.onclick=e=>{e.stopPropagation();fav=fav.includes(k)?fav.filter(x=>x!==k):[...fav,k];save("fav",fav);filter();heart();maj()};w.append(m)}});
+m.onclick=e=>{e.stopPropagation();fav=fav.includes(k)?fav.filter(x=>x!==k):[...fav,k];save("fav",fav);filter();heart();maj()};w.append(m);window.boutonFile&&boutonFile(w,m,k+1,pi)}});
 $("prof").addEventListener("click",ferme);$("pback").addEventListener("click",ferme);
 })();
 </script>
@@ -992,7 +983,7 @@ const cale=()=>{const b=courant();if(!b.offsetWidth)return;g.style.top=b.offsetT
 const marque=b=>{if(b===sous)return;if(sous){sous.classList.remove('sous');if(b&&navigator.vibrate)navigator.vibrate(8)}
  sous=b;if(b)b.classList.add('sous')};
 const local=e=>e.clientX-n.getBoundingClientRect().left-n.clientLeft;
-n.addEventListener('pointerdown',e=>{if(id!==null||!e.isPrimary||e.button)return;
+n.addEventListener('pointerdown',e=>{if(id!==null||!e.isPrimary||e.button||getComputedStyle(n).flexDirection==='column')return;
  id=e.pointerId;n.setPointerCapture(id);depart=dx=local(e);dt0=e.timeStamp;vd=0;glisse=false;
  const b=proche(depart);n.classList.add('glisse');marque(b);vise(b)});
 n.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;
@@ -1010,7 +1001,7 @@ const fin=e=>{if(e.pointerId!==id)return;id=null;
  marque(null);n.classList.remove('glisse');vise(b);
  if(e.type!=='pointercancel')requestAnimationFrame(()=>b.click())};
 n.addEventListener('pointerup',fin);n.addEventListener('pointercancel',fin);
-n.addEventListener('click',e=>{if(e.isTrusted&&e.detail>0)e.stopPropagation()},true);
+n.addEventListener('click',e=>{if(e.isTrusted&&e.detail>0&&getComputedStyle(n).flexDirection!=='column')e.stopPropagation()},true);
 n.addEventListener('contextmenu',e=>e.preventDefault());
 new MutationObserver(()=>{if(id===null)vise(courant())}).observe(n,{subtree:true,attributeFilter:['aria-current']});
 new ResizeObserver(cale).observe(n);cale()})();
@@ -1221,7 +1212,7 @@ html body footer.full #player-tools>:not(#volume-box) svg{width:36px;height:36px
 <style>
 html body footer.full{background:linear-gradient(180deg,#22705f 0%,#1a5347 45%,#0e2a25 100%)!important}
 html body footer.full>#close{background:transparent!important}
-#haut-nom{display:none}
+#haut-nom{display:none;pointer-events:none}
 html body footer.full>#haut-nom{display:block;position:absolute;left:80px;right:80px;width:auto;top:calc(32px + env(safe-area-inset-top));text-align:center;font-weight:700;font-size:.95rem}
 html body footer.full>#seek{order:2;-webkit-appearance:none;appearance:none;height:18px!important;margin-top:16px;margin-bottom:0;overflow:visible;border-radius:0;background:transparent!important}
 html body footer.full #seek::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#fff var(--p,0%),#ffffff40 var(--p,0%))}
@@ -1281,20 +1272,27 @@ const nom=(r,n)=>String(n).padStart(3,'0')+' '+names[n-1]+' - '+recs[r][0]+'.mp3
 const url=(r,n)=>'https://'+recs[r][1]+'/'+String(n).padStart(3,'0')+'.mp3';
 const lien=(href,fichier)=>{const x=document.createElement('a');x.href=href;x.download=fichier;x.target='_blank';x.rel='noopener';document.body.append(x);x.click();x.remove()};
 const prend=async(r,n)=>{const u=url(r,n);if(horsLigne.has(u))return;const db=await base,rep=await fetch(u);if(!rep.ok)throw 0;const son=await rep.blob();
- await new Promise((ok,ko)=>{const t=db.transaction('s','readwrite');t.objectStore('s').put(son,u);t.oncomplete=ok;t.onerror=t.onabort=ko});horsLigne.set(u,URL.createObjectURL(son));if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});dispatchEvent(new Event('telecharge'))};
+ await new Promise((ok,ko)=>{const t=db.transaction('s','readwrite');t.objectStore('s').put(son,u);t.oncomplete=ok;t.onerror=t.onabort=()=>ko(t.error)});horsLigne.set(u,URL.createObjectURL(son));if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});dispatchEvent(new Event('telecharge'))};
 let encours=false,stop=false;
 window.horsLigne=new Map();
 const base=new Promise((ok,ko)=>{const q=indexedDB.open('coran-hors-ligne',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>ok(q.result);q.onerror=ko});
 base.then(db=>{db.transaction('s').objectStore('s').openCursor().onsuccess=e=>{const c=e.target.result;if(!c){if($('a').paused)select();dispatchEvent(new Event('telecharge'));return}horsLigne.set(c.key,URL.createObjectURL(c.value));c.continue()}}).catch(()=>{});
 const ligne=(txt,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.onclick=()=>{menu.classList.remove('ouvert');fn(b)};menu.append(b);return b};
 window.prend=prend;
-ligne('Télécharger la sourate',()=>{const r=rec,n=cur||tracks(rec)[0];dit('Téléchargement…');prend(r,n).then(()=>dit('Sourate enregistrée dans l’appli'),()=>dit('Échec : vérifiez internet et la place libre'))});
+const cause=e=>!navigator.onLine?'pas de connexion internet':e&&e.name==='QuotaExceededError'?'plus assez de place sur l’appareil':e===0?'fichier indisponible sur le serveur':'connexion interrompue';
+ligne('Télécharger la sourate',()=>{const r=rec,choisie=!!cur,n=cur||tracks(rec)[0],quoi=names[n-1]+' ('+recs[r][0]+')';
+ dit(choisie?'Téléchargement de '+quoi+'…':'Aucune sourate choisie : téléchargement de '+quoi+'…');
+ prend(r,n).then(()=>dit(quoi+' : enregistrée dans l’appli'),e=>dit(quoi+' : échec, '+cause(e)))});
 ligne('Télécharger tout le Coran',async b=>{if(encours){stop=true;return}const r=rec,l=tracks(r);
  if(!confirm('Télécharger les '+l.length+' sourates de '+recs[r][0]+' ? Cela prend beaucoup de place (souvent plus de 1 Go). Utilisez le Wi-Fi.'))return;
- encours=true;stop=false;b.textContent='Arrêter le téléchargement';let k=0;
- try{for(const n of l){if(stop)break;dit('Téléchargement '+(k+1)+' / '+l.length);await prend(r,n);k++;await new Promise(f=>setTimeout(f,800))}dit(stop?'Téléchargement arrêté':'Coran enregistré dans l’appli')}
- catch(e){dit('Arrêté à '+k+' / '+l.length)}
- encours=false;b.textContent='Télécharger tout le Coran'})})()</script>
+ encours=true;stop=false;b.textContent='Arrêter le téléchargement';let k=0,erreur=null;
+ const pause=ms=>new Promise(f=>setTimeout(f,ms));
+ for(const n of l){if(stop)break;dit('Téléchargement '+(k+1)+' / '+l.length);
+  for(let essai=1;;essai++){try{await prend(r,n);erreur=null;break}catch(e){erreur=e;if(essai>=3||stop||(e&&e.name==='QuotaExceededError'))break;await pause(3000*essai)}}
+  if(erreur!==null)break;k++;await pause(800)}
+ encours=false;b.textContent='Télécharger tout le Coran';
+ if(stop)dit('Téléchargement arrêté');else if(erreur===null)dit('Coran enregistré dans l’appli');
+ else alert('Téléchargement arrêté à '+k+' / '+l.length+' : '+cause(erreur)+'. Touchez « Télécharger tout le Coran » pour reprendre.')})})()</script>
 <style>
 .addbtn{display:block;width:calc(100% - 32px);margin:0 16px 14px;padding:14px;border:0;border-radius:99px;background:var(--acc);color:var(--on);font:600 1rem inherit;font-family:inherit}
 #sheet{position:fixed;inset:auto 0 0 0;width:100%;max-width:560px;height:85dvh;max-height:85dvh;margin:0 auto;padding:0;border:0;border-radius:28px 28px 0 0;background:var(--card);color:var(--txt);overflow:hidden}
@@ -1432,9 +1430,10 @@ $("a").addEventListener("playing",()=>e.textContent="");
 if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))$("volume-box").style.visibility="hidden";
 const f=document.querySelector("footer"),prof=$("prof"),page=$("page");
 const ouvert=()=>f.classList.contains("full")||!prof.hidden||!page.hidden;
-const suit=()=>{if(ouvert()){if(history.state!=="o")history.pushState("o","")}else if(history.state==="o")history.back()};
+let retour=false; /* un seul retour à la fois, sinon on quitte l'application */
+const suit=()=>{if(retour)return;if(ouvert()){if(history.state!=="o")history.pushState("o","")}else if(history.state==="o"){retour=true;history.back()}};
 const m=new MutationObserver(suit);m.observe(f,{attributes:true,attributeFilter:["class"]});[prof,page].forEach(x=>m.observe(x,{attributes:true,attributeFilter:["hidden"]}));
-addEventListener("popstate",()=>{if(history.state==="o")return;if(f.classList.contains("full"))$("close").click();else if(!prof.hidden)shut();else if(!page.hidden){page.hidden=true;document.body.style.overflow=""}});
+addEventListener("popstate",()=>{if(retour){retour=false;suit();return}if(history.state==="o")return;if(f.classList.contains("full"))$("close").click();else if(!prof.hidden)shut();else if(!page.hidden){page.hidden=true;document.body.style.overflow=""}});
 })()</script>
 <style>
 #home>h1{text-align:center;font-size:1.6rem}
@@ -1583,7 +1582,7 @@ run();new MutationObserver(run).observe(document.getElementById('hpl'),{childLis
 </style>
 <script>(()=>{
 const temps=document.getElementById('temps'),d=document.createElement('section'),l=document.createElement('div');
-d.id='pourtoi';d.innerHTML='<h2>Pour toi</h2>';d.append(l);
+d.id='pourtoi';d.innerHTML='<h2>Pour vous</h2>';d.append(l);
 /* Au hasard à chaque ouverture, avec jusqu'à 3 sourates que la personne écoute */
 const hasard=a=>a[Math.floor(Math.random()*a.length)];
 const COULEURS=[[2,19,36,55,78,112],[5,9,12,13,17,18,21,24,25,29,33,37,41,42,45,48,49,53,57,60,61,65,66,69,72,73,77,81,84,85,86,89,90,93,94,96,97,98,101,102,105,108,109,110,113,114],[3,10,15,23,27,35,39,43,47,51,59,63,71,75,95]]; // rouge, mauve, bleu
@@ -1665,7 +1664,7 @@ window.ouvrePl=(l,ar,nom,coul,tous)=>{
  const aimes=tous?load('rfav',[]).map(Number).filter(i=>recs[i]):[];
  if(aimes.length){const nb=aimes.length+' récitateur'+(aimes.length>1?'s':'');info.textContent=l.length?info.textContent+' · '+nb:nb}go.disabled=dl.disabled=!l.length;
  dl.onclick=async()=>{const r=l.some(n=>has(n))?rec:0,q=l.filter(n=>has(n,r));dl.disabled=true;let k=0;
-  try{for(const n of q){info.textContent='Téléchargement '+(k+1)+' / '+q.length;await window.prend(r,n);k++}info.textContent='Playlist enregistrée dans l’appli'}
+  try{for(const n of q){info.textContent='Téléchargement '+(k+1)+' / '+q.length;await window.prend(r,n);k++}const m=l.length-q.length;info.textContent=m?q.length+' sur '+l.length+' enregistrées : '+m+' non disponible'+(m>1?'s':'')+' chez '+recs[r][0]:'Playlist enregistrée dans l’appli'}
   catch(e){info.textContent='Échec : vérifiez internet et la place libre'}dl.disabled=false};
  acts.append(go,dl);t.append(a,el('h1','',nom),info,acts);
  const ferme=()=>ls.querySelectorAll('.menu').forEach(m=>m.remove());p.onclick=ferme;
@@ -1674,7 +1673,7 @@ window.ouvrePl=(l,ar,nom,coul,tous)=>{
   d.setAttribute('aria-label','Options pour '+names[n-1]);
   d.onclick=e=>{e.stopPropagation();const ouvert=w.querySelector('.menu');ferme();if(ouvert)return;const m=el('button','menu');
    const maj=()=>{const f=fav.includes(n-1);setHeart(m,f);m.append(f?'Retirer':'Favori')};maj();
-   m.onclick=ev=>{ev.stopPropagation();fav=fav.includes(n-1)?fav.filter(v=>v!==n-1):[...fav,n-1];save('fav',fav);filter();heart();maj()};w.append(m)};
+   m.onclick=ev=>{ev.stopPropagation();fav=fav.includes(n-1)?fav.filter(v=>v!==n-1):[...fav,n-1];save('fav',fav);filter();heart();maj()};w.append(m);window.boutonFile&&boutonFile(w,m,n,has(n)?rec:0)};
   if(tous){setHeart(d,fav.includes(n-1));d.setAttribute('aria-label',(fav.includes(n-1)?'Retirer des favoris ':'Ajouter aux favoris ')+names[n-1]);
    d.onclick=()=>{fav=fav.includes(n-1)?fav.filter(v=>v!==n-1):[...fav,n-1];save('fav',fav);filter();heart();const y=p.scrollTop;ouvrePl(fav.map(Number).sort((a,b)=>a-b).map(i=>i+1),ar,nom,coul,true);p.scrollTop=y}}
   w.append(b,d);ls.append(w)});
@@ -1774,36 +1773,9 @@ h.onclick=e=>{if(!e.detail)fermer()}})();
 #choix3 .go:not(:disabled){background:#ffffff2e;color:#fff;border:1px solid #ffffff66}
 </style>
 
-<script>
-// « Au hasard » : un autre récitateur à chaque sourate
-(()=>{let cle='',historique=[];
-const joue=(i,n)=>{rec=i;queue=null;cle=i+':'+n;play(n)};
-const tire=()=>{const autres=recs.map((r,i)=>i).filter(i=>i!==rec&&aimees.some(n=>has(n,i))&&!historique.slice(-8).some(h=>h[0]===i));
- const i=sort(autres);joue(i,sort(aimees.filter(n=>has(n,i)&&n!==cur)))};
-const actif=()=>cle===rec+':'+cur;
-hasard=()=>{historique=[];tire();full(true)};
-const suite=step;
-step=d=>{if(!actif())return suite(d);
- if(d>0){historique.push([rec,cur]);tire()}else if(historique.length)joue(...historique.pop())};})();
-</script>
-<script>
-// « Au hasard » : un autre récitateur à chaque sourate
-(()=>{let cle='',passes=[];
-const jouer=([i,n])=>{rec=i;queue=null;cle=i+':'+n;play(n)};
-const suivant=()=>{const vus=passes.slice(-8).map(p=>p[0]).concat(rec);
- let l=recs.map((r,i)=>i).filter(i=>!vus.includes(i)&&aimees.some(n=>has(n,i)));
- if(!l.length)return;
- const i=sort(l),n=sort(aimees.filter(n=>n!==cur&&has(n,i)));
- const p=[i,n||aimees.find(n=>has(n,i))];passes=[...passes,p].slice(-30);jouer(p)};
-const base=step;
-step=d=>{if(cle!==rec+':'+cur){passes=[];return base(d)}
- if(d>0)return suivant();
- if(passes.length>1){passes.pop();jouer(passes.at(-1))}};
-carte.firstChild.onclick=()=>{passes=[];rand=false;save('rand',false);showRand();suivant();full(true)};})();
-</script>
 <div id="inst" hidden style="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483647;max-width:420px;margin:auto;background:#1c1c1e;color:#fff;border:1px solid #ffffff1f;border-radius:20px;box-shadow:0 8px 30px #000a;padding:14px">
 <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span style="position:relative;display:grid;place-items:center;flex:none;width:64px;height:64px"><img src="icon-192.png" alt="" width="36" height="36" style="border-radius:9px"><span id="instCharge" hidden></span></span><span style="font:600 15px system-ui,sans-serif"id="instTitre">Installer Tilawa</span></div>
-<p id="instInfo" style="margin:0 0 12px;font-size:14px;color:#a1a1a8"><b style="color:#fff">Pas besoin de chercher dans tes fichiers</b> : installe Tilawa ici et elle apparaîtra <b style="color:#fff">dans le menu de ton téléphone</b>.</p>
+<p id="instInfo" style="margin:0 0 12px;font-size:14px;color:#a1a1a8"><b style="color:#fff">Pas besoin de chercher dans vos fichiers</b> : installez Tilawa ici et elle apparaîtra <b style="color:#fff">dans le menu de votre appareil</b>.</p>
 <p id="instAide" hidden style="margin:0 0 12px;font-size:14px;color:#a1a1a8"></p>
 <div style="display:flex;gap:10px">
 <button id="instNon" type="button" style="flex:1;border:0;border-radius:999px;background:#2c2c2e;color:#fff;font:600 16px system-ui,sans-serif;padding:14px">Annuler</button>
@@ -1819,12 +1791,12 @@ const logo=document.querySelector('link[rel=apple-touch-icon]');if(logo)box.quer
 const aide=t=>{el('instInfo').hidden=true;el('instAide').textContent=t;el('instAide').hidden=false};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();demande=e});
 let fin=0;
-const charge=()=>{el('instTitre').textContent='Installation de Tilawa';box.hidden=false;box.style.display='';el('instOk').hidden=true;el('instNon').textContent='Fermer';el('instCharge').hidden=false;aide("Installation en cours… Patiente un peu.")};
-const pret=()=>{clearTimeout(fin);fin=setTimeout(()=>{el('instCharge').hidden=true;el('instTitre').textContent='Tilawa est installée';el('instNon').textContent='Fermer';aide("C'est installé ! Cherche « Tilawa » dans le menu de ton téléphone.")},15000)};
+const charge=()=>{el('instTitre').textContent='Installation de Tilawa';box.hidden=false;box.style.display='';el('instOk').hidden=true;el('instNon').textContent='Fermer';el('instCharge').hidden=false;aide("Installation en cours… Patientez un peu.")};
+const pret=()=>{clearTimeout(fin);fin=setTimeout(()=>{el('instCharge').hidden=true;el('instTitre').textContent='Tilawa est installée';el('instNon').textContent='Fermer';aide("C'est installé ! Cherchez « Tilawa » dans le menu de votre appareil.")},15000)};
 addEventListener('appinstalled',()=>{charge();pret()});
 el('instOk').onclick=async()=>{
  if(demande){demande.prompt();const c=await demande.userChoice;demande=null;if(c.outcome==='accepted'){charge();pret()}return}
- aide(/iphone|ipad|ipod/i.test(navigator.userAgent)?"Dans Safari : touche Partager, puis « Sur l'écran d'accueil ».":"Dans Chrome : touche ⋮ puis « Ajouter à l'écran d'accueil » ou « Installer l'application ».");
+ aide(/iphone|ipad|ipod/i.test(navigator.userAgent)?"Dans Safari : touchez Partager, puis « Sur l'écran d'accueil ».":"Dans Chrome : touchez ⋮ puis « Ajouter à l'écran d'accueil » ou « Installer l'application ».");
 };
 el('instNon').onclick=()=>{box.hidden=true;box.style.display='none'};
 box.hidden=false;
@@ -1834,9 +1806,9 @@ box.hidden=false;
 <div id="bv" hidden role="dialog" aria-modal="true" aria-label="Présentation de Tilawa">
 <header><button id="bvR" type="button" aria-label="Retour"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div><i></i><i></i><i></i></div></header>
 <main>
-<section><div id="bvP"></div><h2>Bienvenue sur Tilawa</h2><p>Écoute le Coran avec le récitateur de ton choix. Deux petites questions et c’est prêt.</p></section>
-<section hidden><h2>Qui aimes-tu écouter ?</h2><p>Touche un ou plusieurs récitateurs.</p><div class="bvG" id="bvQ"></div></section>
-<section hidden><h2>Tes sourates préférées</h2><p>Elles iront dans tes favoris.</p><div class="bvG" id="bvT"></div></section>
+<section><div id="bvP"></div><h2>Bienvenue sur Tilawa</h2><p>Écoutez le Coran avec le récitateur de votre choix. Deux petites questions et c’est prêt.</p></section>
+<section hidden><h2>Qui aimez-vous écouter ?</h2><p>Touchez un ou plusieurs récitateurs.</p><div class="bvG" id="bvQ"></div></section>
+<section hidden><h2>Vos sourates préférées</h2><p>Elles iront dans vos favoris.</p><div class="bvG" id="bvT"></div></section>
 </main>
 <button id="bvS" type="button">Continuer</button>
 </div>
@@ -1943,7 +1915,7 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault
 (()=>{const d=el('section','');d.id='horsligne';d.hidden=true;$('temps').after(d);
 const maj=()=>{d.hidden=navigator.onLine;if(d.hidden)return;
 const l=[];recs.forEach((r,i)=>tracks(i).forEach(n=>{if(horsLigne.has('https://'+r[1]+'/'+String(n).padStart(3,'0')+'.mp3'))l.push([i,n])}));
-d.replaceChildren(el('h2','','Sans internet'),el('p','',l.length?'Tes sourates téléchargées':'Aucune sourate téléchargée pour le moment.'),...l.map(([i,n])=>{
+d.replaceChildren(el('h2','','Sans internet'),el('p','',l.length?'Vos sourates téléchargées':'Aucune sourate téléchargée pour le moment.'),...l.map(([i,n])=>{
  const b=el('button','');b.type='button';b.append(el('b','',n+'. '+names[n-1]),el('small','',recs[i][0]));
  b.onclick=()=>{const q=l.filter(x=>x[0]===i).map(x=>x[1]);rec=i;queue=q;pos=q.indexOf(n);rand=false;showRand();play(n);full(true)};return b}))};
 ['online','offline','telecharge'].forEach(e=>addEventListener(e,maj));
@@ -2011,7 +1983,7 @@ function maj(){const l=[];recs.forEach((r,i)=>tracks(i).forEach(n=>{const u=adre
  if(!l.length){zone.replaceChildren(el('div','row','Aucune sourate téléchargée.'));return}
  const tout=el('button','','Tout supprimer ('+l.length+')');tout.type='button';tout.onclick=()=>sure(tout,()=>retire(l.map(x=>x[2])));
  zone.replaceChildren(...l.map(([i,n,u])=>{const ligne=el('div','row'),t=el('span',''),x=el('button','','Supprimer');x.type='button';
-  t.append(el('b','',n+'. '+names[n-1]),el('small','',recs[i][0]));x.onclick=()=>retire([u]);ligne.append(t,x);return ligne}),tout)}
+  t.append(el('b','',n+'. '+names[n-1]),el('small','',recs[i][0]));x.onclick=()=>sure(x,()=>retire([u]));ligne.append(t,x);return ligne}),tout)}
 addEventListener('telecharge',maj);document.querySelector('[data-p=settings]').addEventListener('click',maj);maj()})();
 </script>
 <script>
@@ -2039,30 +2011,53 @@ const champ=(type,ph)=>{const i=document.createElement('input');i.className='in'
 const bouton=(t,f)=>{const b=document.createElement('button');b.type='button';b.className='pill';b.textContent=t;b.style.margin='4px 8px 4px 0';
  b.onclick=async()=>{b.disabled=true;try{await f()}catch(e){dire(e.message==='Failed to fetch'?'Pas de connexion internet.':e.message)}b.disabled=false};return b};
 
-async function envoyer(){
- const d=photo(),s=sig(d);
- await fb.setDoc(fb.doc(fb.db,'tilawa',ses.uid),{data:JSON.stringify(d)});
- ecrire('tSync',s);
+/* Fusion à trois : base = dernier état connu de cet appareil. Ce que chaque côté a ajouté ou retiré est gardé. */
+const egal=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
+function ensemble(b,a,c,cle){
+ const M=x=>new Map((x||[]).map(v=>[cle(v),v])),B=M(b),A=M(a),C=M(c),o=[];
+ for(const k of new Set([...A.keys(),...C.keys()])){
+  if(B.has(k)&&!(A.has(k)&&C.has(k)))continue;
+  o.push([k,B.get(k),A.get(k),C.get(k)])}
+ return o;
 }
-/* première connexion sur un appareil : on additionne, rien n'est perdu */
-function fusion(a,b){
- if(a==null)return b;if(b==null)return a;
- if(Array.isArray(a))return [...new Map([...a,...b].map(x=>[JSON.stringify(x),x])).values()];
- if(typeof a==='object'){const o={...a};for(const k in b)o[k]=fusion(a[k],b[k]);return o}
- if(typeof a==='number'&&typeof b==='number')return Math.max(a,b);
- return b;
+const texte=v=>JSON.stringify(v);
+const nommer=l=>{const vus={};return (l||[]).map(p=>({...p,_k:p.name+'#'+(vus[p.name]=(vus[p.name]||0)+1)}))};
+function fusion(k,base,ici,loin){
+ if(egal(ici,loin)||egal(loin,base))return ici;
+ if(egal(ici,base))return loin;
+ if(ici==null)return loin;if(loin==null)return ici;
+ if(k==='coran'||k==='auto'||k==='speed')return ici;
+ if(k==='temps'||k==='ecoutes'){const o={};
+  for(const n of new Set([...Object.keys(ici),...Object.keys(loin)])){const a=ici[n]||0,c=loin[n]||0;
+   o[n]=base?Math.max(0,a+c-(base[n]||0)):Math.max(a,c)}
+  return o}
+ if(k==='lists')return ensemble(nommer(base),nommer(ici),nommer(loin),p=>p._k).map(([,b,a,c])=>{
+  let p=a||c;
+  if(a&&c)p={...c,...a,r:b&&egal(a.r,b.r)?c.r:a.r,s:ensemble(b&&b.s,a.s,c.s,texte).map(x=>x[2]??x[3]),rs:{...c.rs,...a.rs}};
+  const{_k,...reste}=p;return reste});
+ const o=ensemble(base,ici,loin,texte).map(x=>x[2]??x[3]);
+ return k==='recent'?o.slice(0,10):o;
 }
-async function synchroniser(premiere){
+async function synchroniser(){
  if(!ses||occupe)return;occupe=true;
  try{
-  const l=await fb.getDocFromServer(fb.doc(fb.db,'tilawa',ses.uid));
-  const ici=photo(),loin=l.exists()?JSON.parse(l.data().data):null,change=sig(ici)!==lire('tSync');
-  if(loin&&(premiere||!change)&&sig(loin)!==sig(ici)){
-   const d=premiere?Object.fromEntries(CLES.map(k=>[k,fusion(ici[k],loin[k])])):loin;
-   CLES.forEach(k=>ecrire(k,d[k]));
-   if(premiere)await envoyer();else ecrire('tSync',sig(photo()));
-   if(document.getElementById('a').paused)location.reload();
-  }else if(premiere||change)await envoyer();
+  const ref=fb.doc(fb.db,'tilawa',ses.uid),ici=photo();
+  let base=lire('tBase');
+  if(!base&&lire('tSync')===sig(ici))base=ici;
+  const d=await fb.runTransaction(fb.db,async tx=>{
+   const l=await tx.get(ref),loin=l.exists()?JSON.parse(l.data().data):null;
+   const d=loin?Object.fromEntries(CLES.map(k=>[k,fusion(k,base&&base[k],ici[k],loin[k])]).filter(x=>x[1]!=null)):ici;
+   if(!loin||sig(d)!==sig(loin))tx.set(ref,{data:JSON.stringify(d)});
+   return d});
+  if(!ses)return;
+  /* changement fait ici pendant l'envoi : on recommencera au prochain passage */
+  if(sig(photo())!==sig(ici))return;
+  const recu=sig(d)!==sig(ici),libre=document.getElementById('a').paused;
+  /* pendant une lecture, on n'écrit rien sur l'appareil : la page garde l'ancien état en mémoire */
+  const vu=recu&&!libre?ici:d;
+  if(recu&&libre)CLES.forEach(k=>ecrire(k,d[k]));
+  ecrire('tBase',vu);ecrire('tSync',sig(vu));
+  if(recu&&libre)location.reload();
  }finally{occupe=false}
 }
 const erreur=e=>({'auth/popup-closed-by-user':'Connexion annulée.','auth/cancelled-popup-request':'Connexion annulée.',
@@ -2077,17 +2072,17 @@ function vueGoogle(){
 function vueCompte(){
  const p=document.createElement('p');p.textContent='Connecté : '+ses.email;
  g.replaceChildren(p,bouton('Se déconnecter',async()=>{
-  if(navigator.onLine)await envoyer().catch(()=>{});
-  ecrire('tSync',null);ecrire('tUid',null);await fb.signOut(fb.auth);
+  if(navigator.onLine)await synchroniser().catch(()=>{});
+  ses=null;ecrire('tBase',null);ecrire('tSync',null);ecrire('tUid',null);await fb.signOut(fb.auth);
  }));
  dire('Vos favoris et playlists sont sauvegardés automatiquement.');
 }
 const erreurSync=()=>dire('Sauvegarde impossible pour le moment. Elle sera réessayée.');
 const auto=()=>{if(!ses||occupe)return;
- if(!lire('tSync'))synchroniser(true).then(vueCompte).catch(erreurSync);
- else if(sig(photo())!==lire('tSync'))envoyer().catch(erreurSync)};
+ if(!lire('tSync'))synchroniser().then(vueCompte).catch(erreurSync);
+ else if(sig(photo())!==lire('tSync'))synchroniser().catch(erreurSync)};
 setInterval(auto,10000);
-document.addEventListener('visibilitychange',()=>{if(!ses)return;document.hidden?auto():synchroniser(!lire('tSync')).catch(erreurSync)});
+document.addEventListener('visibilitychange',()=>{if(!ses)return;document.hidden?auto():synchroniser().catch(erreurSync)});
 async function demarrer(){
  if(!CONFIG.apiKey){dire('La connexion n’est pas encore configurée.');return}
  const v='https://www.gstatic.com/firebasejs/12.0.0/firebase-';
@@ -2098,13 +2093,175 @@ async function demarrer(){
  }catch(e){dire('Connexion indisponible sans internet.');addEventListener('online',demarrer,{once:true});return}
  fb.onAuthStateChanged(fb.auth,u=>{
   ses=u;if(!u)return vueGoogle();
-  if(lire('tUid')!==u.uid){ecrire('tSync',null);ecrire('tUid',u.uid)}
-  vueCompte();synchroniser(!lire('tSync')).catch(erreurSync);
+  if(lire('tUid')!==u.uid){ecrire('tBase',null);ecrire('tSync',null);ecrire('tUid',u.uid)}
+  vueCompte();synchroniser().catch(erreurSync);
  });
 }
 demarrer();
 })();
 </script>
 <style>html body .s[aria-current=true]{border-color:#fff!important}html body .s[aria-current=true] b{color:#fff!important}</style>
+<style id="ajouts-css">
+#raccourcis{display:flex;gap:12px;margin:14px 0}
+#raccourcis button{flex:1;min-width:0;min-height:64px;padding:10px 16px;border:1px solid #ffffff1f;border-radius:20px;background:var(--card);color:#fff;font:inherit;font-weight:700;text-align:left}
+#raccourcis button small{display:block;font-weight:400;font-size:.8rem;color:var(--sub);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#raccourcis button[hidden]{display:none}
+#boite{width:calc(100% - 24px);max-width:560px;max-height:85dvh;padding:18px;border:1px solid #ffffff38;border-radius:28px;background:#17171a;color:#fff;box-sizing:border-box}
+#boite::backdrop{background:#000a}
+#boite h2{margin:0;padding:0;font-size:1.4rem}
+#boite h3{margin:18px 0 6px;font-size:1rem}
+#boite .haut{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#boite .ferme{border:0;border-radius:99px;padding:10px 18px;background:#fff;color:#000;font:inherit;font-weight:700}
+#boite .l{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 4px;border:0;background:none;color:#fff;font:inherit;text-align:left}
+#boite .l span{flex:1;min-width:0}
+#boite .l small{display:block;color:var(--sub);font-size:.8rem}
+#boite .l i{flex:none;font-style:normal;font-size:1.3rem;min-width:28px;text-align:center}
+#boite p{color:var(--sub);margin:6px 0}
+#boite input{width:100%;box-sizing:border-box;padding:12px 18px;border:0;border-radius:99px;background:#ffffff14;color:#fff;font:inherit}
+.pw:has(>.choix-sourate),.lg:has(>.choix-sourate){flex-wrap:wrap}
+.choix-sourate{display:flex;gap:10px;flex:0 0 100%;width:100%;box-sizing:border-box;padding:4px 8px 10px;grid-column:1/-1;scroll-margin-bottom:180px}
+.choix-sourate:not(:has(>.menu)),.choix-sourate:not(:has(>:not(.enfile))){display:none}
+html body .choix-sourate>.menu{position:static!important;inset:auto!important;transform:none!important;translate:none!important;animation:none!important;flex:1 1 0!important;width:auto!important;min-width:0;height:46px!important;margin:0!important;padding:0 8px!important;display:flex!important;align-items:center;justify-content:center;gap:8px;white-space:nowrap;border-radius:99px!important;border:1px solid #ffffff2e!important;background:#ffffff1a!important;box-shadow:none!important;color:#fff;font-weight:600;font-size:.9rem}
+</style>
+<script id="ajouts">
+(()=>{const a=$('a');
+const idx=nom=>recs.findIndex(x=>x[0]===nom);
+const url=(r,n)=>'https://'+recs[r][1]+'/'+String(n).padStart(3,'0')+'.mp3';
+const duree=s=>{const m=Math.floor(s/60);return !m?'moins d’1 min':m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
+const minute=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const dit=x=>{const m=$('redit');if(!m)return;m.textContent=x;m.classList.add('vu');clearTimeout(dit.t);dit.t=setTimeout(()=>m.classList.remove('vu'),2500)};
+
+const boite=el('dialog','');boite.id='boite';document.body.append(boite);
+boite.onclick=e=>{if(e.target===boite)boite.close()};
+const entete=titre=>{const h=el('div','haut'),f=el('button','ferme','Fermer');f.onclick=()=>boite.close();h.append(el('h2','',titre),f);return h};
+const ligne=(haut,bas,signe,fn,nom)=>{const b=el('button','l'),s=el('span','',haut);if(bas)s.append(el('small','',bas));b.append(s,el('i','',signe));if(fn)b.onclick=fn;if(nom)b.setAttribute('aria-label',nom);return b};
+
+/* ---------- File d'attente ---------- */
+let suite=load('suite',[]).filter(([r,n])=>idx(r)>=0&&names[n-1]);
+const garder=()=>save('suite',suite);
+window.enFile=(n,r)=>{if(!has(n,r)){dit('Pas disponible chez '+recs[r][0]);return}suite.push([recs[r][0],n]);garder();dit(names[n-1]+' ajoutée à la file d’attente')};
+/* les deux choix du menu ⋮ s'ouvrent sous la sourate, sans recouvrir de texte */
+window.boutonFile=(zone,menu,n,r)=>{zone.querySelectorAll(':scope>.choix-sourate').forEach(x=>x.remove());
+ const d=el('div','');d.className='choix-sourate';const b=el('button','menu enfile','+ File d’attente');
+ d.append(menu,b);zone.append(d);b.onclick=e=>{e.stopPropagation();enFile(n,r);d.remove()};d.scrollIntoView({block:'nearest',behavior:'smooth'})};
+const jouerFile=k=>{const [nom,n]=suite.splice(k,1)[0];garder();const q=queue;rec=idx(nom);queue=null;play(n);queue=q};
+const avant=step;
+step=d=>{if(d>0&&suite.length){const k=navigator.onLine?0:suite.findIndex(([r,n])=>window.horsLigne&&horsLigne.has(url(idx(r),n)));if(k>=0)return jouerFile(k)}return avant(d)};
+function voirFile(){
+ const liste=el('div',''),champ=el('input',''),choix=el('div','');champ.type='search';champ.placeholder='Chercher une sourate à ajouter';champ.setAttribute('aria-label',champ.placeholder);
+ const remplir=()=>{liste.replaceChildren(...suite.map(([r,n],k)=>ligne(names[n-1],r,'×',()=>{suite.splice(k,1);garder();remplir()},'Retirer '+names[n-1])));
+  if(!suite.length)liste.append(el('p','','La file est vide.'))};
+ const chercher=()=>{const t=norm(champ.value);choix.replaceChildren(...tracks(rec).filter(n=>!t||[names[n-1],(window.SFR||[])[n-1]||'',(window.SAR||[])[n-1]||''].some(x=>norm(x).includes(t))||String(n)===t).map(n=>ligne(n+'. '+names[n-1],'','+',()=>{enFile(n,rec);remplir()},'Ajouter '+names[n-1])))};
+ champ.oninput=chercher;remplir();chercher();
+ boite.replaceChildren(entete('File d’attente'),el('h3','','À suivre'),liste,el('h3','','Ajouter · '+recs[rec][0]),champ,choix);boite.showModal();boite.scrollTop=0}
+const menu=$('menu');
+if(menu){const b=el('button','','File d’attente');b.type='button';b.onclick=()=>{menu.classList.remove('ouvert');voirFile()};menu.prepend(b)}
+
+/* ---------- Reprendre l'écoute, et temps écouté pour le récap ---------- */
+let reprise=load('reprise',null),recap=load('recap',{s:{},r:{}}),dernier=null,note=0,cumul=0;
+const noter=()=>{if(!cur||a.currentTime<5||a.src!==adresse())return;reprise={r:recs[rec][0],n:cur,t:a.currentTime};save('reprise',reprise)};
+const adresse=()=>{const u=url(rec,cur);return (window.horsLigne&&horsLigne.get(u))||u};
+const retrouver=()=>{const p=reprise;if(!p||idx(p.r)!==rec||p.n!==cur)return;
+ a.addEventListener('loadedmetadata',()=>{if(idx(p.r)===rec&&p.n===cur&&p.t<a.duration-5){a.currentTime=p.t;dit('Reprise à '+minute(p.t))}},{once:true})};
+a.addEventListener('timeupdate',()=>{const t=a.currentTime,d=dernier&&dernier.src===a.src?t-dernier.t:0;dernier={src:a.src,t};
+ if(d>0&&d<2&&!a.paused&&cur){const nom=recs[rec][0];recap.s[cur]=(recap.s[cur]||0)+d;recap.r[nom]=(recap.r[nom]||0)+d;cumul+=d;if(cumul>=5){cumul=0;save('recap',recap)}}
+ if(Date.now()-note>4000){note=Date.now();noter()}});
+const sauver=()=>{noter();save('recap',recap)};
+a.addEventListener('pause',()=>{if(!a.ended)sauver()});
+addEventListener('pagehide',sauver);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)sauver()});
+a.addEventListener('ended',()=>{reprise=null;save('reprise',null);save('recap',recap)});
+
+/* ---------- Les deux boutons de l'accueil ---------- */
+const zone=el('div','');zone.id='raccourcis';
+const rep=el('button','','▶ Reprendre'),bilan=el('button','','Mon récap'),ou=el('small','');rep.append(ou);bilan.append(el('small','','Vos préférées'));zone.append(rep,bilan);
+($('temps')||document.querySelector('#home h1')).after(zone);
+const majRep=()=>{const p=reprise;rep.hidden=!p||idx(p.r)<0;if(!rep.hidden)ou.textContent=names[p.n-1]+' · '+minute(p.t)+' · '+p.r};
+majRep();a.addEventListener('pause',majRep);a.addEventListener('playing',majRep);
+rep.onclick=()=>{const p=reprise;if(!p)return;const meme=idx(p.r)===rec&&p.n===cur&&a.readyState>0&&a.src===adresse();
+ queue=null;rec=idx(p.r);if(!meme){cur=p.n;retrouver()}play(p.n);full(true)};
+bilan.onclick=()=>{
+ const tri=o=>Object.entries(o).sort((x,y)=>y[1]-x[1]),s=tri(recap.s).filter(([n])=>names[n-1]),r=tri(recap.r),total=s.reduce((t,x)=>t+x[1],0);
+ boite.replaceChildren(entete('Mon récap'));
+ if(total<60)boite.append(el('p','','Écoutez au moins une minute : votre récap apparaîtra ici.'));
+ else{boite.append(el('p','','Temps d’écoute : '+duree(total)),el('h3','','Vos sourates'),...s.slice(0,5).map(([n,t],k)=>ligne(names[n-1],duree(t),String(k+1),()=>{boite.close();queue=null;play(+n);full(true)})),
+  el('h3','','Vos récitateurs'),...r.slice(0,3).map(([nom,t],k)=>ligne(nom,duree(t),String(k+1))))}
+ boite.showModal();boite.scrollTop=0};
+/* au démarrage, le bouton Lecture reprend aussi au bon endroit */
+retrouver();
+})();
+</script>
+<style id="grand-ecran">
+@media (min-width:1000px) and (hover:hover) and (pointer:fine){
+ html{--cote:232px}
+ html body nav{position:fixed!important;left:0!important;top:0!important;bottom:0!important;right:auto!important;width:var(--cote)!important;max-width:none!important;height:auto!important;margin:0!important;transform:none!important;translate:none!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:6px;padding:28px 14px!important;border-radius:0!important;border:0!important;border-right:1px solid #ffffff14!important;background:#0f1117!important;box-shadow:none!important;box-sizing:border-box}
+ html body nav::before{content:"Tilawa";font-size:1.6rem;font-weight:800;color:#fff;padding:0 14px 20px}
+ html body nav::after{display:none!important}
+ html body nav button{flex:none!important;width:100%!important;height:52px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;padding:0 14px!important;border-radius:14px!important;font-size:1rem!important}
+ html body nav button[aria-current=page]{background:#ffffff1c!important}
+ html body main{margin-left:var(--cote)!important;max-width:none!important;width:auto!important;padding-left:40px!important;padding-right:40px!important;padding-bottom:140px!important}
+ html body main>section{max-width:1180px!important;margin-left:auto!important;margin-right:auto!important}
+ html body #prof,html body #plpage{left:var(--cote)!important}
+ html body footer:not(.full){left:calc(var(--cote) + 24px)!important;right:24px!important;bottom:18px!important;width:auto!important;max-width:900px!important;margin:0 auto!important;transform:none!important;translate:none!important}
+ html body #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+}
+html.voiture{font-size:21px}
+html.voiture body{--cote:200px}
+html.voiture body nav{position:fixed!important;left:0!important;top:0!important;bottom:0!important;right:auto!important;width:var(--cote)!important;max-width:none!important;height:auto!important;margin:0!important;transform:none!important;translate:none!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:12px;padding:12px!important;border-radius:0!important;background:#000!important;box-sizing:border-box}
+html.voiture body nav::before,html.voiture body nav::after{display:none!important}
+html.voiture body nav button{flex:1!important;width:100%!important;height:auto!important;max-height:150px;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;padding:8px!important;border-radius:22px!important;font-size:1rem!important;color:#fff!important}
+html.voiture body nav button svg{width:38px!important;height:38px!important}
+html.voiture body nav button[aria-current=page]{background:#ffffff1f!important;border:1px solid #ffffff55!important;box-shadow:none!important}
+html.voiture body main{margin-left:var(--cote)!important;max-width:none!important;width:auto!important;padding:0 28px 180px!important}
+html.voiture body :is(#prof,#plpage){left:var(--cote)!important}
+html.voiture body :is(#temps,#inst){display:none!important}
+html.voiture body footer:not(.full){left:calc(var(--cote) + 16px)!important;right:16px!important;bottom:14px!important;width:auto!important;max-width:none!important;margin:0!important;transform:none!important;translate:none!important;min-height:112px!important;background:rgba(255,255,255,.12)!important;border:1px solid #ffffff55!important;box-shadow:none!important;-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5)}
+html.voiture body footer:not(.full) .ctl button{min-width:84px!important;min-height:84px!important}
+html.voiture body footer:not(.full) .ctl button svg{width:48px!important;height:48px!important}
+html.voiture body footer:not(.full) .av{width:76px!important;height:76px!important}
+html.voiture body #goutte{display:none!important}
+@media (min-width:1000px) and (hover:hover) and (pointer:fine){html body #goutte{display:none!important}}
+/* écrans en largeur : photo ronde sur la page du récitateur, pour voir le nom et les boutons */
+@media (orientation:landscape){
+ html body #prof .av#pav{width:200px!important;height:200px!important;margin:30px auto 0!important;border-radius:50%;font-size:4rem;-webkit-mask-image:none;mask-image:none}
+ html body #prof h1{margin-top:14px}
+}
+@media (orientation:landscape) and (max-height:500px){html body #prof .av#pav{width:120px!important;height:120px!important;font-size:2.4rem}}
+/* interrupteur du mode voiture */
+#settings .ligne-voiture{display:flex;align-items:center;gap:14px;cursor:pointer;transition:transform .15s,background .15s}
+#settings .ligne-voiture:active{transform:scale(.97);background:#ffffff14}
+#voiture-int{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:51px;height:31px;margin:0;border:0;border-radius:16px;background:#39393d;transition:background-color .25s;cursor:pointer}
+#voiture-int::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 3px 8px #0006;transition:transform .35s cubic-bezier(.3,1.6,.5,1),width .2s}
+#voiture-int:checked::after{transform:translateX(20px)}
+.ligne-voiture:active #voiture-int::after{width:33px}
+.ligne-voiture:active #voiture-int:checked::after{transform:translateX(14px)}
+</style>
+<script>
+(()=>{const racine=document.documentElement;
+/* écran de voiture reconnu par son navigateur ; ordinateur : souris et survol */
+const auto=/Tesla|QtCarBrowser|Automotive|CarBrowser/i.test(navigator.userAgent);
+/* voiture non reconnue : ouvrir une fois l'adresse avec ?voiture=1 (?voiture=0 pour annuler) */
+let force=false,choix=null;
+try{const q=new URLSearchParams(location.search).get('voiture');if(q==='1')localStorage.setItem('voitureForce','1');if(q==='0')localStorage.removeItem('voitureForce');
+ force=localStorage.getItem('voitureForce')==='1';choix=localStorage.getItem('voiture')}catch(e){}
+const voiture=auto||force;
+const voulu=()=>voiture&&choix!=='0';
+/* le mode voiture est dessiné pour 1280 x 720, puis agrandi ou réduit selon l'écran */
+function appliquer(){
+ const oui=voulu()&&innerWidth>innerHeight&&innerWidth>=640;
+ racine.classList.toggle('voiture',oui);
+ racine.style.zoom=oui?Math.min(innerWidth/1280,innerHeight/720):'';
+}
+appliquer();addEventListener('resize',appliquer);
+if(!voiture)return; /* le réglage n'existe que sur un écran de voiture */
+const ou=document.querySelector('#settings .label');if(!ou)return;
+const t=document.createElement('div');t.className='label';t.textContent='Voiture';
+const g=document.createElement('div');g.className='group';
+const l=document.createElement('label');l.className='row';
+const n=document.createElement('span');n.textContent='Mode voiture';n.style.flex='1';
+const c=document.createElement('input');c.type='checkbox';c.id='voiture-int';c.setAttribute('role','switch');c.checked=voulu();
+c.onchange=()=>{choix=c.checked?'1':'0';appliquer();try{localStorage.setItem('voiture',choix)}catch(e){}};
+l.className='row ligne-voiture';l.append(n,c);g.append(l);ou.before(t,g)})();
+</script>
 </body>
 </html>
