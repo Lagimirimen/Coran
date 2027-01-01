@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <style>html:not(.pret){background:#0b0b0c}html:not(.pret) body{visibility:hidden;animation:secours 0s 5s forwards}html:not(.pret) *{transition:none!important}@keyframes secours{to{visibility:visible}}</style>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#001466">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Tilawa</title>
 <meta property="og:type" content="website">
@@ -2455,7 +2455,7 @@ html body #sheet .it:not(#zz):not(#yy):is([aria-pressed=true],:active){backgroun
 <style>
 html body:not(#zz) #recs button[aria-pressed=true] .av:not(#yy){box-shadow:0 0 0 3px #000,0 0 0 5px #000b40!important}
 html body:not(#zz) #recs button:active>.av:not(#yy){outline:4px solid #000b40!important}
-html body:not(#zz):not(#yy){background:linear-gradient(#000 0,#000 28px,#000a33 68px,#000418 108px,#000 142px) no-repeat,#000!important}
+html body:not(#zz):not(#yy){background:linear-gradient(180deg,#001466 0,#000e4a 70px,#000726 150px,#000314 220px,#000 290px) no-repeat,#000!important}
 </style>
 <style>
 html body:not(#zz) #recs button[aria-pressed=true] .av:not(#yy){box-shadow:0 0 0 3px #000,0 0 0 5px #ffffff70!important}
@@ -3331,5 +3331,79 @@ html body #coll button[data-idrees]{background:radial-gradient(130% 80% at 0 100
 (()=>{const g=document.getElementById("coll"),
 marquer=()=>g.querySelectorAll("button").forEach(b=>{if(b.querySelector("b")?.textContent==="Idrees Abkar")b.dataset.idrees=""});
 new MutationObserver(marquer).observe(g,{childList:true});marquer()})();</script>
+<style id="lecteur-large">
+@media (min-width:600px),(orientation:landscape) and (min-width:640px){
+html body footer.full{z-index:39;overflow:auto}
+html body footer.full>:is(#now,#seek,#time,.ctl,#player-tools){max-width:760px!important;width:100%;margin-left:auto!important;margin-right:auto!important}
+html body footer.full #now #mini{width:clamp(72px,13vh,120px);height:clamp(72px,13vh,120px)}
+html body footer.full #now>div:not(.av) b{font-size:clamp(1.6rem,5.5vh,3.2rem)}
+html body footer.full #who{font-size:clamp(1rem,3vh,1.6rem)}
+html body footer.full>#mer{position:fixed!important;left:0!important;right:0!important;width:100%!important;max-width:none!important;height:26vh!important;z-index:-1;animation:maree 4s ease-in-out infinite alternate}
+@keyframes maree{from{transform:translateY(45%)}to{transform:translateY(0)}}
+html body footer.full #close{position:fixed!important;top:16px!important;left:24px!important;margin:0!important}
+body:has(footer.full) nav{visibility:hidden}
+}
+</style>
+<style id="lecteur-rangee">
+@media (min-width:600px),(orientation:landscape) and (min-width:640px){
+html body footer.full .ctl{justify-content:center!important;gap:clamp(40px,8vw,111px)}
+html body footer.full #player-tools :is(#shuf,#loop){display:grid;place-items:center;flex:none;width:52px!important;height:52px}
+}
+</style>
+<script>(()=>{const q=matchMedia("(min-width:600px),(orientation:landscape) and (min-width:640px)"),g=i=>document.getElementById(i),r=()=>{const t=g("player-tools"),c=document.querySelector("footer .ctl"),s=g("shuf"),l=g("loop");if(!t||!c)return;if(q.matches){t.firstElementChild.after(s);t.lastElementChild.before(l)}else{c.prepend(s);c.append(l)}};q.addEventListener("change",r);addEventListener("load",r);r()})()</script>
+<style>
+@media (min-width:600px),(orientation:landscape) and (min-width:640px){
+html body footer.full .ctl{justify-content:space-evenly}
+html body footer.full #player-tools :is(#shuf,#loop){display:grid;place-items:center;flex:none;position:static!important;inset:auto!important;margin:0!important;transform:none!important;translate:none!important}
+html body footer.full #player-tools{position:static!important;justify-content:space-between!important}
+html body footer.full #player-tools>*{position:static!important;margin:0!important;transform:none!important;translate:none!important}
+html body footer.full #volume-box button,html body footer.full #file{translate:none!important}
+html body footer.full #player-tools #loop{width:46px;height:46px;border-radius:50%}
+html body footer.full #player-tools #shuf:not([aria-pressed=true]){border:0!important;background:transparent!important;box-shadow:none!important}
+}
+</style>
+<script>
+(()=>{const f=document.querySelector("footer"),t=document.getElementById("player-tools"),c=f.querySelector(".ctl"),sh=document.getElementById("shuf"),lp=document.getElementById("loop"),m=matchMedia("(min-width:600px),(orientation:landscape) and (min-width:640px)");
+const place=()=>{const bas=m.matches&&f.classList.contains("full");if(bas===(sh.parentNode===t))return;if(bas){t.insertBefore(sh,t.lastElementChild);t.insertBefore(lp,t.lastElementChild)}else{c.prepend(sh);document.getElementById("next").after(lp)}};
+new MutationObserver(place).observe(f,{attributes:true,attributeFilter:["class"]});m.addEventListener("change",place);place()})();
+</script>
+<style>
+@media (min-width:600px),(orientation:landscape) and (min-width:640px){
+html body footer.full #player-tools #shuf#shuf{position:relative!important;left:55px!important}
+html body footer.full #player-tools #volume-box button{position:relative;left:-55px}
+}
+</style>
+<style>
+#tourner{display:none}
+@media (orientation:portrait){html.tablette #tourner{display:flex;position:fixed;inset:0;z-index:2147483647;background:#000;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:20px;font-size:1.5rem;font-weight:700;text-align:center;padding:24px}}
+</style>
+<div id="tourner">
+<svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="2"/><path d="M8 3.5c3-1.8 7-1.2 9 1.500M17.500 2v3.200h-3.200"/></svg>
+Tournez la tablette
+</div>
+<script>
+(()=>{if(!matchMedia("(pointer:coarse)").matches||Math.min(screen.width,screen.height)<600)return;
+document.documentElement.classList.add("tablette");
+const bloquer=()=>{try{screen.orientation.lock("landscape").catch(()=>{})}catch(e){}};
+bloquer();addEventListener("pointerdown",bloquer,{once:true})})();
+</script>
+<style>
+@media (min-width:600px) and (orientation:landscape){
+html body :is(#prof,#plpage){padding-left:40px;padding-right:40px}
+html body #prof>:is(#pn,#pc,#pact,#prech,#psur),html body #plpage>:not(button):not(header){max-width:none!important;width:100%}
+html body #prof #psur{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));column-gap:12px;align-content:start}
+}
+</style>
+<style>
+@media (min-width:600px) and (orientation:landscape){
+html body:not(#zz) nav:not(#yy):not(#ww):not(#vv):not(#uu),html:is(.voiture,.tablette,.tele) body:not(#zz) nav:not(#yy):not(#ww):not(#vv):not(#uu){background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+html body:not(#zz) nav:not(#yy):not(#ww):not(#vv):not(#uu)::before,html body:not(#zz) nav:not(#yy):not(#ww):not(#vv):not(#uu)::after{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+</style>
+<style>
+@media (min-width:600px) and (orientation:landscape){
+html body:not(#zz):not(#yy):not(#ww):has(#prof:not([hidden]),#plpage:not([hidden])){background-image:none!important}
+}
+</style>
 </body>
 </html>
