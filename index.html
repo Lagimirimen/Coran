@@ -2605,9 +2605,9 @@ l.slice(2).forEach(p=>p.remove());[41,59].forEach((c,i)=>l[i].setAttribute('d',`
 <script id="anim-plus">(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return;
 const doux='cubic-bezier(.2,.8,.2,1)';
 /* les pochettes montent doucement quand elles arrivent à l'écran */
-const vu=new IntersectionObserver(l=>{let k=0;l.forEach(e=>{if(!e.isIntersecting)return;vu.unobserve(e.target);
- e.target.animate([{opacity:0,translate:'0 18px',scale:'.96'},{opacity:1,translate:'0 0',scale:'1'}],{duration:420,delay:k++*60,easing:doux,fill:'backwards'})})},{threshold:.08});
-document.querySelectorAll('#hpl button,#pourtoi button').forEach(x=>vu.observe(x));
+const vu=new IntersectionObserver(l=>{l.forEach(r=>{if(!r.isIntersecting)return;vu.unobserve(r.target);[...r.target.children].forEach((x,k)=>{
+ x.animate([{opacity:0,translate:'0 18px',scale:'.96'},{opacity:1,translate:'0 0',scale:'1'}],{duration:420,delay:Math.min(k,3)*60,easing:doux,fill:'backwards'})})})},{threshold:.08});
+document.querySelectorAll('#hpl,#pourtoi>div').forEach(x=>vu.observe(x));
 /* nouvelle sourate : le titre et la photo arrivent en glissant */
 const t=document.getElementById('title');let avant=t.textContent;
 new MutationObserver(()=>{if(t.textContent===avant)return;avant=t.textContent;
@@ -2692,7 +2692,7 @@ const maj=()=>{liste.replaceChildren(...[...document.querySelectorAll('#hpl>butt
   i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(icones[k]||icones[1])+'"/></svg>';
   const [nom,nb]=(o.getAttribute('aria-label')||'').replace('Playlist ','').split(', ');
   t.textContent=o.lastChild.textContent||nom;s.textContent=nb||'';t.append(s);b.append(i,t);b.onclick=()=>o.click();return b}))};
-document.querySelector('[data-p=lists]').addEventListener('click',()=>setTimeout(()=>{if($('lists').classList.contains('voir'))maj()}))})();</script>
+window.majListe=maj})();</script>
 <style id="mes-playlists">
 #lists:not(.voir)>#toutes,#lists:not(.voir)>#retour-pl,#lists.voir>#creer-pl,#lists.voir>#plist{display:none!important}
 #creer-pl{display:flex;flex-direction:column;gap:10px;margin:18px 0}
@@ -2718,7 +2718,7 @@ const creer=()=>{const c=f.firstChild,pris=n=>lists.some(l=>l.name===n),voulu=c.
 f.lastChild.onclick=creer;f.firstChild.onkeydown=e=>{if(e.key==='Enter')creer()};
 document.querySelector('nav [data-p=lists]').addEventListener('click',()=>page.classList.remove('voir'));
 const h=[...document.querySelectorAll('#home h2')].find(x=>x.textContent==='Playlists'),v=h&&h.parentNode.querySelector('.voir');
-if(v)v.onclick=()=>{document.querySelector('nav [data-p=lists]').click();page.classList.add('voir')};
+if(v)v.onclick=()=>{document.querySelector('nav [data-p=lists]').click();page.classList.add('voir');window.majListe();window.habilleListe()};
 })();</script>
 <style id="noir-gris">
 /* Dégradé noir et gris : fond des playlists + boutons Terminé / Créer */
@@ -2747,7 +2747,7 @@ document.querySelectorAll('#toutes>button').forEach((b,k)=>{const o=cartes[k],i=
   i.replaceChildren();i.className='vis';i.style.setProperty('background',c.backgroundImage!=='none'?c.backgroundImage:c.backgroundColor,'important');
   if(motif){let h=motif.outerHTML;motif.querySelectorAll('[id]').forEach(x=>{h=h.split('id="'+x.id+'"').join('id="v'+k+x.id+'"').split('#'+x.id+')').join('#v'+k+x.id+')')});i.innerHTML=h}
   const f=document.createElement('span');f.innerHTML=face.innerHTML;f.lang=face.lang;f.dir=face.dir;f.style.fontFamily=getComputedStyle(face).fontFamily;i.append(f)})};
-document.querySelector('nav [data-p=lists]').addEventListener('click',()=>setTimeout(()=>{if($('lists').classList.contains('voir'))habille()}))})();</script>
+window.habilleListe=habille})();</script>
 <style id="visuels-liste-css">
 html body #toutes i.vis{position:relative;border:1px solid #ffffff2e}
 html body #toutes i.vis>.motif{position:absolute;inset:0;width:100%!important;height:100%!important}
