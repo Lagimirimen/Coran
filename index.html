@@ -1569,7 +1569,7 @@ const nos=[[0,[67,55,36,56,18]],[6,[19,12,25,50,75]],[2,[1,36,55,67,78]],[4,[18,
 window.majFavoris=()=>row.querySelector(".etoile:not(.theme)")?.setAttribute("aria-label",`Playlist Favoris, ${nb(fav.length)}`);
 function cartes(){row.replaceChildren();
   const e=carte("Favoris",nb(fav.length),()=>ouvrePl(fav.map(Number).sort((a,b)=>a-b).map(i=>i+1),'المفضلة','Favoris','#6b5a14',true));
-  e.innerHTML='<svg viewBox="0 0 24 24" style="width:46px;height:46px" fill="currentColor" aria-hidden="true"><path d="M12 21C5 16 2 12.500 2 8.500a5.300 5.300 0 0 1 10-2.500 5.300 5.300 0 0 1 10 2.500c0 4-3 7.500-10 12.500z"/></svg>';e.parentNode.className="etoile";
+  e.innerHTML='<svg viewBox="0 0 24 24" style="width:58px;height:58px" fill="currentColor" aria-hidden="true"><path d="M12 21C5 16 2 12.500 2 8.500a5.300 5.300 0 0 1 10-2.500 5.300 5.300 0 0 1 10 2.500c0 4-3 7.500-10 12.500z"/></svg>';e.parentNode.className="etoile";
   [["Apaisement","Retrouver la sérénité","","#8a3d5c",[93,94],"الشرح"],
    ["Prophètes","Leurs récits","M15 2a10 10 0 1 0 7 15A9 9 0 0 1 15 2z","#14705a",[10,11,12,14,47,71]],
    ["Miséricorde","Le Tout Miséricordieux","M12 2C8 8 5 11.500 5 15a7 7 0 0 0 14 0c0-3.500-3-7-7-13z","#9a6a12",[55]],
@@ -1741,7 +1741,7 @@ window.ouvrePl=(l,ar,nom,coul,tous,de)=>{
  dl.onclick=async()=>{if(de){dl.disabled=true;try{for(let k=0;k<l.length;k++){info.textContent='Téléchargement '+(k+1)+' / '+l.length;await window.prend(de[k],l[k])}info.textContent='Playlist enregistrée dans l’appli'}catch(e){info.textContent='Échec : vérifiez internet et la place libre'}dl.disabled=false;return}const r=l.some(n=>has(n))?rec:0,q=l.filter(n=>has(n,r));dl.disabled=true;let k=0;
   try{for(const n of q){info.textContent='Téléchargement '+(k+1)+' / '+q.length;await window.prend(r,n);k++}const m=l.length-q.length;info.textContent=m?q.length+' sur '+l.length+' enregistrées : '+m+' non disponible'+(m>1?'s':'')+' chez '+recs[r][0]:'Playlist enregistrée dans l’appli'}
   catch(e){info.textContent='Échec : vérifiez internet et la place libre'}dl.disabled=false};
- acts.append(go,dl);t.append(a,el('h1','',nom),info,acts);
+ acts.append(go);t.append(a,el('h1','',nom),info,acts);
  const ferme=()=>ls.querySelectorAll('.menu').forEach(m=>m.remove());p.onclick=ferme;
  vue.forEach((n,j)=>{const w=el('div','lg'),b=el('button','ln'),x=el('span',''),t1=el('b','',names[n-1]),h=el('bdi','','('+SAR[n-1]+')'),d=el('button','pts','⋮');
   h.lang='ar';x.append(t1,h,el('small','',de?recs[de[j]][0]:(window.SFR||[])[n-1]||''));b.append(el('i','',n),x);b.onclick=()=>{if(!tous||j<l.length)return lance(j);secours(n);queue=vue.slice();pos=j;rand=false;showRand();play(n);full(true)};
@@ -1777,8 +1777,8 @@ body.charge :is(#recs .av,#rlist .av,#hpl button,#pourtoi .v,#mini){filter:brigh
 
 <style id="lueur">
 html body :is(#hpl button,#pourtoi .v,#temps,#plpage .tetepl,#home>.shelf,#toutes .o){position:relative;overflow:hidden;isolation:isolate}
-html body :is(#hpl button,#pourtoi .v,#temps,#plpage .tetepl,#home>.shelf,#toutes .o)::after{content:""!important;display:block!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border-radius:inherit;pointer-events:none;z-index:3;background:linear-gradient(110deg,#fff0 38%,#ffffff30 50%,#fff0 62%) 150% 0/250% 100% no-repeat;animation:lueur 1.8s ease-in-out 1.2s 1 both}
-@keyframes lueur{0%{background-position:150% 0}100%{background-position:-50% 0}}
+html body :is(#hpl button,#pourtoi .v,#temps,#plpage .tetepl,#home>.shelf,#toutes .o)::after{content:""!important;display:block!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;border-radius:inherit;pointer-events:none;z-index:3;background:linear-gradient(110deg,#fff0 30%,#ffffff30 50%,#fff0 70%)!important;transform:translate3d(-100%,0,0);animation:lueur 1.8s ease-in-out 1.2s 1 both}
+@keyframes lueur{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(100%,0,0)}}
 @media(prefers-reduced-motion:reduce){html body :is(#hpl button,#pourtoi .v,#temps,#plpage .tetepl,#home>.shelf,#toutes .o)::after{animation:none;display:none!important}}
 </style>
 <style id="prof-trait">
@@ -2381,11 +2381,9 @@ document.querySelector('#home .shelf.trois')?.addEventListener('click',e=>{e.pre
 /* Fans Deezer consultés le 29/12/2026 : un seul profil par récitateur, chiffres fixes */
 const n={"Yasser Al-Dosari":"3 357","Omar Bn DiaaAldeen":"897","Maher Al-Muaiqly":"8 017","Abdul Rahman Mossad":"3 883","Mishary Alafasy":"1 378","Abdul Rahman As-Sudais":"4 278","Saad Al-Ghamdi":"11 844","Abdul Basit":"1 157","Bader Al-Turki":"1 064","Mahmoud Al-Husary":"1 292"};
 const pop=$('pop'),g=pop.querySelector('.g');
-g.querySelectorAll('.r').forEach(c=>{const v=n[c.querySelector('.nom').textContent];if(!v)return;const s=el('small','',v);s.className='sp';c.querySelector('.nom').after(s)});
 /* Classement du plus au moins de fans Deezer */
 const fans=c=>+(n[c.querySelector('.nom').textContent]||'0').replace(/\D/g,'');
 [...g.querySelectorAll('.r')].sort((x,y)=>fans(y)-fans(x)).forEach((c,k)=>{c.classList.toggle('un',!k);const r=c.querySelector('.rg');if(r)r.textContent=k+1;g.append(c)});
-const note=el('p','','Fans sur Deezer (profil principal trouvé), consultés en décembre 2026.');note.className='sp-note';g.after(note);
 })();</script>
 <style>#pop .sp{display:block;color:#d1d1d6;font-size:.72rem}#pop .un .sp{font-size:.85rem}#pop .sp-note{color:#a1a1a8;font-size:.8rem;text-align:center;margin:18px 0 0}</style>
 <style id="bleu-fort">
@@ -2852,9 +2850,9 @@ html body #mix button::after{content:"";position:absolute;right:-30%;top:-30%;wi
 </style>
 <script>/* mix : plusieurs récitateurs dans la même liste */
 (()=>{const g=document.createElement('div');g.id='mix';$('coll').after(g);
-const mixes=[['Sélection','#53796b',['Mishary Alafasy','Abdul Rahman As-Sudais','Maher Al-Muaiqly'],[55,67,36,18,19]],
-['Sélection','#40578c',['Yasser Al-Dosari','Abdul Rahman Mossad'],[50,19,55,32,67,78]],
-['Sélection','#40578c',['Muhammad Al-Luhaidan','Hazza Al-Balushi'],[50,19,36,55,56,67]]];
+const mixes=[['Sélection 1','#53796b',['Mishary Alafasy','Abdul Rahman As-Sudais','Maher Al-Muaiqly'],[55,67,36,18,19]],
+['Sélection 2','#40578c',['Yasser Al-Dosari','Abdul Rahman Mossad'],[50,19,55,32,67,78]],
+['Sélection 3','#40578c',['Muhammad Al-Luhaidan','Hazza Al-Balushi'],[50,19,36,55,56,67]]];
 let fait=false;
 document.querySelector('nav [data-p=lists]').addEventListener('click',()=>{if(fait)return;fait=true;
   mixes.forEach(([nom,c,noms,sour])=>{
@@ -2867,7 +2865,7 @@ document.querySelector('nav [data-p=lists]').addEventListener('click',()=>{if(fa
     b.append(t,txt);b.onclick=()=>choix(-1,{nom,qui,p});g.append(b)});
   /* Mix 3 : un récitateur choisi pour chaque sourate */
   {const p=[[50,'Muhammad Al-Luhaidan'],[69,'Abdur Rahman Al-Ossi'],[37,'Yasser Al-Dosari'],[36,'Youssef Al-Suqair'],[68,'Saud Al-Jumah']].map(([n,x])=>[n,recs.findIndex(r=>r[0]===x)]),
-    nom='Sélection',qui=p.map(x=>recs[x[1]][0]).join(', '),b=document.createElement('button'),t=document.createElement('span'),txt=document.createElement('span');
+    nom='Sélection 4',qui=p.map(x=>recs[x[1]][0]).join(', '),b=document.createElement('button'),t=document.createElement('span'),txt=document.createElement('span');
     b.type='button';b.style.setProperty('--c','#7a4a5e');t.className='trio';
     p.filter(x=>!['Youssef Al-Suqair','Abdur Rahman Al-Ossi'].includes(recs[x[1]][0])).slice(0,3).forEach(([,k])=>{const a=document.createElement('span');a.className='av';avatar(a,k);t.append(a)});
     txt.innerHTML='<b></b><small></small>';txt.firstChild.textContent=nom;txt.lastChild.textContent=qui;
@@ -3198,7 +3196,7 @@ new MutationObserver(teinter).observe(g,{childList:true,subtree:true,attributes:
 (()=>{const F={"Abdur Rahman Al-Ossi":["#3a3b40","#000000","#000000"],
 "Ali Al-Huthaifi":["#38d9a9","#0b8f7a","#043b3a"],
 "Khalifa Al-Tunaiji":["#b197fc","#7048e8","#25105e"],
-"Khalid Al-Qahtani":["#ffa94d","#e8590c","#5c1d05"],
+"Khalid Al-Qahtani":["#f3e2bd","#b8945f","#4a3718"],
 "Mahmoud Al-Banna":["#ff6b6b","#c92a2a","#4a0a14"],
 "Abdulmohsen Al-Qasim":["#4dabf7","#1c4fd8","#0a1650"],
 "Youssef Al-Suqair":["#69db7c","#2b8a3e","#0b3315"],
@@ -3211,7 +3209,7 @@ recs.forEach((r,i)=>{const c=de(i);if(!c)return;themes[i]=c[2];if(rbtns[i]){rbtn
 document.querySelectorAll("div,span").forEach(e=>{if(e._i!==undefined&&de(e._i))avatar(e,e._i)});
 avatar($("nav"),rec);
 const g=$("coll"),cartes=()=>g.querySelectorAll("button").forEach(b=>{const n=b.querySelector("b")?.textContent,c=F[n];if(!c)return;
-b.removeAttribute("data-gris");const v=n==="Abdur Rahman Al-Ossi"?"#000000":c[1];if(b.style.getPropertyValue("--c")!==v)b.style.setProperty("--c",v)});
+b.removeAttribute("data-gris");const v=n==="Abdur Rahman Al-Ossi"?"#7f97e0":c[1]; /* bleu éclair */if(b.style.getPropertyValue("--c")!==v)b.style.setProperty("--c",v)});
 new MutationObserver(cartes).observe(g,{childList:true,subtree:true,attributes:true,attributeFilter:["style","data-gris"]});cartes()})();</script>
 <style>#rg-ecran input{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:51px;height:31px;margin:0 0 0 auto;border-radius:16px;background:#39393d;transition:background .25s}#rg-ecran input::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:transform .25s}#rg-ecran input:checked::after{transform:translateX(20px)}</style>
 <script id="reglages-utiles">(()=>{
@@ -3274,6 +3272,10 @@ html body footer.full #dodo-menu button{width:100%;height:44px;margin:0;border:0
 html body footer.full #dodo-menu button[aria-pressed=true]{background:#fff;color:#000}
 #dodo-menu small{color:#a1a1a8;padding:4px 0}
 </style>
+<style id="dodo-points">
+html body footer.full #dodo{display:none}
+html body footer.full #dodo-menu:not([hidden]){z-index:31;left:auto;right:16px;transform:none;bottom:auto!important;top:calc(70px + env(safe-area-inset-top))}
+</style>
 <script>
 /* Minuterie de sommeil dans le lecteur (la même que dans Réglages) */
 (()=>{const f=document.querySelector('footer'),o=[...document.querySelectorAll('#settings .opt')].find(x=>x.textContent.startsWith('Arrêter la lecture'));if(!f||!o)return;
@@ -3282,11 +3284,15 @@ b.id='dodo';b.type='button';m.id='dodo-menu';m.hidden=true;m.innerHTML='<small>A
 const choix=reg.map(r=>{const c=document.createElement('button');c.type='button';c.textContent=r.textContent==='Fin'?'Fin de la sourate':r.textContent;c.onclick=e=>{e.stopPropagation();r.click();m.hidden=true;sync()};m.append(c);return c});
 const lune='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>';
 function sync(){const i=reg.findIndex(r=>r.getAttribute('aria-pressed')==='true');choix.forEach((c,k)=>c.setAttribute('aria-pressed',k===i));
- b.innerHTML=lune+(i>0?'<span>'+reg[i].textContent+'</span>':'');b.toggleAttribute('data-on',i>0);b.setAttribute('aria-label','Minuterie de sommeil'+(i>0?' : '+reg[i].textContent:''))}
+ b.innerHTML=lune+(i>0?'<span>'+reg[i].textContent+'</span>':'');b.toggleAttribute('data-on',i>0);ent.textContent='Minuterie de sommeil'+(i>0?' · '+reg[i].textContent:'');b.setAttribute('aria-label','Minuterie de sommeil'+(i>0?' : '+reg[i].textContent:''))}
 const placer=()=>{const r=document.getElementById('file').getBoundingClientRect();if(!r.height)return;b.style.top=(r.top+r.height/2-22)+'px';m.style.bottom=(innerHeight-r.top+14)+'px'};
 b.onclick=e=>{e.stopPropagation();placer();m.hidden=!m.hidden};m.onclick=e=>e.stopPropagation();
 f.addEventListener('click',()=>m.hidden=true);
-f.append(b,m);sync();reg.forEach(r=>new MutationObserver(sync).observe(r,{attributes:true,attributeFilter:['aria-pressed']}));
+f.append(b,m);
+const pm=document.getElementById('menu'),ent=document.createElement('button');ent.type='button';
+ent.onclick=e=>{e.stopPropagation();pm.classList.remove('ouvert');m.hidden=false};pm.append(ent);
+document.getElementById('points').addEventListener('click',()=>m.hidden=true);
+sync();reg.forEach(r=>new MutationObserver(sync).observe(r,{attributes:true,attributeFilter:['aria-pressed']}));
 new MutationObserver(()=>{if(!f.classList.contains('full'))m.hidden=true;else{placer();setTimeout(placer,450)}}).observe(f,{attributes:true,attributeFilter:['class']});
 addEventListener('resize',placer)})();
 </script>
