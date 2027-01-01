@@ -3320,5 +3320,16 @@ html body #prof,html body #page,html body #plpage{padding-bottom:calc(210px + en
 html body #sheet .items{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 #list>.s,#list>.s *,#rlist .rr{transition:none!important}
 </style>
+<style id="appui-long">
+/* appui long sur une carte : elle ne s’éclaircit plus */
+html body #coll button:active,html body #mix button:active{filter:none!important}
+</style>
+<style id="carte-idrees">
+html body #coll button[data-idrees]{background:radial-gradient(130% 80% at 0 100%,#b9743a,transparent 70%),radial-gradient(90% 60% at 100% 0,#b9743a73,transparent 70%),#08080a!important}
+</style>
+<script>/* carte « Collection de » Idrees Abkar : même orange que son rond IA */
+(()=>{const g=document.getElementById("coll"),
+marquer=()=>g.querySelectorAll("button").forEach(b=>{if(b.querySelector("b")?.textContent==="Idrees Abkar")b.dataset.idrees=""});
+new MutationObserver(marquer).observe(g,{childList:true});marquer()})();</script>
 </body>
 </html>
