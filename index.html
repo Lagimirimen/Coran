@@ -3328,9 +3328,10 @@ html body #settings .opt button{white-space:nowrap;padding-left:4px;padding-righ
 .s .f{background:#000a}
 #sheet{background:var(--card)!important}
 html body nav,html body footer:not(.full){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(34,34,38,.95)!important}
-/* les cartes hors écran ne sont pas dessinées */
-#list>.s{content-visibility:auto;contain-intrinsic-size:auto 220px}
-#rlist .rr{content-visibility:auto;contain-intrinsic-size:auto 78px}
+/* tout est dessiné d'avance, et la fin de chaque page passe au-dessus des barres */
+html body{padding-bottom:calc(210px + env(safe-area-inset-bottom))!important}
+html body #prof,html body #page,html body #plpage{padding-bottom:calc(210px + env(safe-area-inset-bottom))!important;scroll-padding-bottom:210px}
+html body #sheet .items{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 #list>.s,#list>.s *,#rlist .rr{transition:none!important}
 </style>
 </body>
